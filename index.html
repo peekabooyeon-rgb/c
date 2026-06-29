@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이마트 실적 | 경쟁사 분석 (샘플)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#FFFFFF;--bg-sub:#F8FAFB;--border:#E5E7EB;--border-soft:#F1F3F5;
+  --text:#1A1A1A;--text-2:#4B5563;--text-3:#8B95A1;
+  --our:#1B7E3E;--our-strong:#0F5A29;--our-bg:#E8F5EC;--good:#1B7E3E;--bad:#C62828;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{font-family:'Pretendard',-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+a{color:inherit;text-decoration:none;}
+.topbar{border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;gap:14px;}
+.brand{font-size:16px;font-weight:700;letter-spacing:-0.4px;}
+.brand span{color:var(--text-3);font-weight:500;margin-left:6px;font-size:13px;}
+.tag-sample{margin-left:auto;font-size:11px;font-weight:700;background:#FEF3C7;color:#92400E;padding:3px 9px;border-radius:4px;}
+.page{padding:28px 24px 70px;max-width:1080px;margin:0 auto;}
+.page-title{font-size:24px;font-weight:800;letter-spacing:-0.6px;}
+.page-sub{font-size:13px;color:var(--text-2);margin-top:5px;}
+.basis-tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;margin-left:4px;vertical-align:middle;}
+.basis-tag.sep{background:var(--our-bg);color:var(--our-strong);}
+.basis-tag.con{background:#DBEAFE;color:#1E3A8A;}
+
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0;}
+.kpi{border:1px solid var(--border);border-radius:6px;padding:16px;background:#fff;}
+.kpi .l{font-size:12px;color:var(--text-3);font-weight:600;}
+.kpi .v{font-size:22px;font-weight:800;margin-top:6px;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;}
+.kpi .v .u{font-size:13px;font-weight:600;color:var(--text-3);margin-left:2px;}
+.kpi .d{font-size:12px;margin-top:6px;font-weight:600;}
+.up{color:var(--good);}.down{color:var(--bad);}
+
+.section{margin-top:26px;}
+.sec-head{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.sec-head .unit{font-size:11px;font-weight:500;color:var(--text-3);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.chart-box{border:1px solid var(--border);border-radius:6px;padding:16px;background:#fff;}
+.chart-box h3{font-size:13px;font-weight:700;margin-bottom:10px;}
+.chart-canvas{height:240px;position:relative;}
+
+table.tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;}
+.tbl th,.tbl td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--border-soft);}
+.tbl th:first-child,.tbl td:first-child{text-align:left;}
+.tbl thead th{background:var(--bg-sub);font-weight:700;color:var(--text-2);font-size:12px;}
+.tbl tr.total td{font-weight:700;background:#FCFDFC;}
+.tbl-box{border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+
+.news-list{border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.news-item{padding:11px 16px;border-bottom:1px solid var(--border-soft);}
+.news-item:last-child{border-bottom:none;}
+.news-item a{font-weight:500;}
+.news-item a:hover{color:var(--our-strong);text-decoration:underline;}
+.news-meta{font-size:11px;color:var(--text-3);margin-top:3px;display:flex;gap:6px;align-items:center;}
+.media-tag{background:#F1F3F5;color:var(--text-2);padding:1px 6px;border-radius:3px;font-size:10px;font-weight:600;}
+
+.footnote{margin-top:30px;padding-top:14px;border-top:1px solid var(--border-soft);font-size:11px;color:var(--text-3);line-height:1.7;}
+.footnote span{color:var(--text-2);font-weight:600;margin-right:4px;}
+@media(max-width:760px){.kpi-row{grid-template-columns:repeat(2,1fr);}.grid2{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">경쟁사 분석 <span>유통 7사</span></div>
+  <div class="tag-sample">SAMPLE · 이마트</div>
+</div>
+
+<div class="page">
+  <h1 class="page-title">이마트 실적</h1>
+  <div class="page-sub">대형마트 · 종목코드 139480 · KOSPI · <strong>별도</strong> 재무제표 기준 <span class="basis-tag sep">별도</span> · 단위 억원</div>
+
+  <!-- KPI: 26.1Q -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="l">매출액 (26.1Q)</div>
+      <div class="v">43,888<span class="u">억</span></div>
+      <div class="d up">YoY +3.0%</div>
+    </div>
+    <div class="kpi">
+      <div class="l">영업이익 (26.1Q)</div>
+      <div class="v">1,463<span class="u">억</span></div>
+      <div class="d up">YoY +9.8% · 별도 8년만 최대</div>
+    </div>
+    <div class="kpi">
+      <div class="l">순이익 (26.1Q)</div>
+      <div class="v">1,452<span class="u">억</span></div>
+      <div class="d down">YoY −7.2%</div>
+    </div>
+    <div class="kpi">
+      <div class="l">부채비율 (26.1Q말)</div>
+      <div class="v">109.2<span class="u">%</span></div>
+      <div class="d up">전분기 112.6% → 개선</div>
+    </div>
+  </div>
+
+  <!-- 차트 -->
+  <div class="section">
+    <div class="sec-head">5분기 추이 <span class="unit">25.1Q ~ 26.1Q · 별도</span></div>
+    <div class="grid2">
+      <div class="chart-box"><h3>매출액 추이</h3><div class="chart-canvas"><canvas id="chRev"></canvas></div></div>
+      <div class="chart-box"><h3>영업이익 추이</h3><div class="chart-canvas"><canvas id="chOp"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- 손익 표 -->
+  <div class="section">
+    <div class="sec-head">분기별 손익 <span class="unit">별도 · 억원</span></div>
+    <div class="tbl-box">
+      <table class="tbl">
+        <thead><tr><th>항목</th><th>25.1Q</th><th>25.2Q</th><th>25.3Q</th><th>25.4Q</th><th>26.1Q</th></tr></thead>
+        <tbody>
+          <tr class="total"><td>매출액</td><td>42,592</td><td>39,705</td><td>42,738</td><td>41,254</td><td>43,888</td></tr>
+          <tr><td>매출원가</td><td>30,975</td><td>29,058</td><td>31,326</td><td>30,261</td><td>31,974</td></tr>
+          <tr><td>매출총이익</td><td>11,617</td><td>10,647</td><td>11,412</td><td>10,993</td><td>11,914</td></tr>
+          <tr><td>판관비</td><td>10,284</td><td>10,491</td><td>10,277</td><td>10,846</td><td>10,451</td></tr>
+          <tr class="total"><td>영업이익</td><td>1,333</td><td>156</td><td>1,135</td><td>147</td><td>1,463</td></tr>
+          <tr><td>영업이익률 (%)</td><td>3.13</td><td>0.39</td><td>2.66</td><td>0.36</td><td>3.33</td></tr>
+          <tr class="total"><td>순이익</td><td>1,564</td><td>88</td><td>560</td><td>−1,691</td><td>1,452</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 뉴스 -->
+  <div class="section">
+    <div class="sec-head">최근 뉴스 <span class="unit">2026.05 · 1분기 실적 보도</span></div>
+    <div class="news-list">
+      <div class="news-item">
+        <a href="https://www.mt.co.kr/living/2026/05/13/2026051313055237211" target="_blank">이마트, 1분기 영업이익 1783억원...14년 만에 최대치 (연결)</a>
+        <div class="news-meta"><span class="media-tag">머니투데이</span><span>2026.05.13</span></div>
+      </div>
+      <div class="news-item">
+        <a href="https://www.insight.co.kr/news/553993" target="_blank">이마트, 매출보다 이익이 빨랐다…별도 영업익 8년 만에 최대</a>
+        <div class="news-meta"><span class="media-tag">인사이트</span><span>2026.05.13</span></div>
+      </div>
+      <div class="news-item">
+        <a href="https://www.digitaltoday.co.kr/news/articleView.html?idxno=665371" target="_blank">이마트, 1분기 영업이익 1783억원…전년 대비 11.9% 증가</a>
+        <div class="news-meta"><span class="media-tag">디지털투데이</span><span>2026.05.13</span></div>
+      </div>
+      <div class="news-item">
+        <a href="https://www.inthenews.co.kr/news/article.html?no=86779" target="_blank">[2026 1분기 실적] 이마트, 영업익 1783억…14년 만에 최대</a>
+        <div class="news-meta"><span class="media-tag">인더뉴스</span><span>2026.05.13</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    <div><span>기준</span>차트·표는 <strong>별도</strong> 재무제표(분기 5개) 기준. 뉴스 헤드라인의 영업이익 1,783억은 <strong>연결</strong> 기준이라 별도(1,463억)와 다름 <span class="basis-tag con">연결</span><span class="basis-tag sep">별도</span></div>
+    <div><span>출처</span>DART 분기보고서(별도) + 각 매체 보도</div>
+    <div><span>비고</span>본 파일은 GitHub 게시 테스트용 <strong>샘플(이마트 단독)</strong>입니다.</div>
+  </div>
+</div>
+
+<script>
+const Q = ['25.1Q','25.2Q','25.3Q','25.4Q','26.1Q'];
+const REV = [42592,39705,42738,41254,43888];
+const OP  = [1333,156,1135,147,1463];
+const GREEN='#1B7E3E', GREEN_L='#A8D8B5';
+
+function barChart(id, data, last){
+  new Chart(document.getElementById(id), {
+    type:'bar',
+    data:{labels:Q, datasets:[{data:data,
+      backgroundColor:data.map((v,i)=>i===data.length-1?GREEN:GREEN_L),
+      borderRadius:3, barPercentage:0.6, categoryPercentage:0.8}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>c.parsed.y.toLocaleString()+'억'}}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:11}}},
+              y:{grid:{color:'#F1F3F5'},ticks:{font:{size:10},callback:v=>v.toLocaleString()}}}}
+  });
+}
+barChart('chRev', REV);
+barChart('chOp', OP);
+</script>
+
+</body>
+</html>
